@@ -94,18 +94,8 @@ def test_makefile_recipes_use_tab_indentation() -> None:
 @pytest.mark.parametrize(
     ("module_name", "kwargs"),
     [
-        ("src.01_build_features", {"input_path": Path("data/raw_T0_train.parquet")}),
-        (
-            "src.02_train_model",
-            {
-                "entity_input": Path("data/raw_T0_train.parquet"),
-                "feast_repo": Path("feature_repo"),
-                "experiment_name": "test",
-                "model_name": "test_model",
-                "champion_alias": "champion",
-                "cutoff_date": "2026-05-15",
-            },
-        ),
+        # Milestones 1 and 2 are implemented; covered by tests/test_features.py and
+        # tests/test_training.py.
         (
             "src.03_batch_inference",
             {
