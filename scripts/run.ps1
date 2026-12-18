@@ -52,15 +52,21 @@ switch ($Task) {
             --input data/raw_T2_prod_drift.parquet `
             --output data/predictions_T2_drift.parquet `
             --batch-name T2_drift
+        # Reference for Milestone 4 prediction drift: T0 scored by the same @champion.
+        docker compose exec -T spark-jupyter python src/03_batch_inference.py `
+            --input data/raw_T0_train.parquet `
+            --output data/predictions_T0_reference.parquet `
+            --batch-name T0_reference `
+            --no-history
     }
     "monitor" {
         docker compose exec -T spark-jupyter python src/04_drift_monitoring.py `
-            --reference data/raw_T0_train.parquet `
+            --reference data/predictions_T0_reference.parquet `
             --current data/predictions_T1_normal.parquet `
             --batch-name T1_normal `
             --html-report reports/drift_T1_normal.html
         docker compose exec -T spark-jupyter python src/04_drift_monitoring.py `
-            --reference data/raw_T0_train.parquet `
+            --reference data/predictions_T0_reference.parquet `
             --current data/predictions_T2_drift.parquet `
             --batch-name T2_drift `
             --html-report reports/drift_T2_drift.html

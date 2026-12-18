@@ -16,7 +16,7 @@ help:
 	@echo "  make feast-apply          Apply Feast definitions in feature_repo/"
 	@echo "  make build-features       Milestone 1: run src/01_build_features.py"
 	@echo "  make train                Milestone 2: run src/02_train_model.py"
-	@echo "  make infer                Milestone 3: run src/03_batch_inference.py on T1 and T2"
+	@echo "  make infer                Milestone 3: run src/03_batch_inference.py on T1, T2 and the T0 reference"
 	@echo "  make monitor              Milestone 4: run src/04_drift_monitoring.py on T1 and T2"
 	@echo "  make test                 Run pytest suite inside spark-jupyter container"
 	@echo "  make lint                 Run ruff check & format check"
@@ -55,10 +55,11 @@ train:
 infer:
 	$(EXEC) python src/03_batch_inference.py --input data/raw_T1_prod_normal.parquet --output data/predictions_T1_normal.parquet --batch-name T1_normal
 	$(EXEC) python src/03_batch_inference.py --input data/raw_T2_prod_drift.parquet --output data/predictions_T2_drift.parquet --batch-name T2_drift
+	$(EXEC) python src/03_batch_inference.py --input data/raw_T0_train.parquet --output data/predictions_T0_reference.parquet --batch-name T0_reference --no-history
 
 monitor:
-	$(EXEC) python src/04_drift_monitoring.py --reference data/raw_T0_train.parquet --current data/predictions_T1_normal.parquet --batch-name T1_normal --html-report reports/drift_T1_normal.html
-	$(EXEC) python src/04_drift_monitoring.py --reference data/raw_T0_train.parquet --current data/predictions_T2_drift.parquet --batch-name T2_drift --html-report reports/drift_T2_drift.html
+	$(EXEC) python src/04_drift_monitoring.py --reference data/predictions_T0_reference.parquet --current data/predictions_T1_normal.parquet --batch-name T1_normal --html-report reports/drift_T1_normal.html
+	$(EXEC) python src/04_drift_monitoring.py --reference data/predictions_T0_reference.parquet --current data/predictions_T2_drift.parquet --batch-name T2_drift --html-report reports/drift_T2_drift.html
 
 test:
 	$(EXEC) pytest -v
